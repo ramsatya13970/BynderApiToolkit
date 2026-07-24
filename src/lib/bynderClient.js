@@ -16,24 +16,46 @@ function buildUrl(path, searchParams = {}) {
   return url;
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * GET a Bynder API path with query params. Throws a descriptive error on
- * non-2xx responses.
+ * non-2xx responses. Retries a couple of times on 5xx / network errors,
+ * since Bynder occasionally returns a transient 500 under load.
  */
-async function get(path, searchParams = {}) {
+async function get(path, searchParams = {}, { retries = 2 } = {}) {
   const url = buildUrl(path, searchParams);
-  const res = await fetch(url, { headers: authHeaders() });
 
-  if (!res.ok) {
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    let res;
+    try {
+      res = await fetch(url, { headers: authHeaders() });
+    } catch (networkErr) {
+      if (attempt === retries) {
+        const err = new Error(`Bynder API request failed for ${url}: ${networkErr.message}`);
+        err.statusCode = 502;
+        throw err;
+      }
+      await sleep(300 * (attempt + 1));
+      continue;
+    }
+
+    if (res.ok) return res.json();
+
     const body = await res.text().catch(() => '');
+    const isTransient = res.status >= 500 && res.status < 600;
+
+    if (isTransient && attempt < retries) {
+      await sleep(300 * (attempt + 1));
+      continue;
+    }
+
     const err = new Error(
       `Bynder API request failed (${res.status} ${res.statusText}) for ${url}: ${body}`
     );
     err.statusCode = 502;
     throw err;
   }
-
-  return res.json();
 }
 
 /**

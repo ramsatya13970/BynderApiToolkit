@@ -1,4 +1,13 @@
 const { getAllPages, getAllCursor } = require('../lib/bynderClient');
+const { mapWithConcurrency } = require('../utils/concurrency');
+
+// Only these types actually have options; calling the options endpoint for
+// 'date' or 'text' metaproperties isn't meaningful and can error server-side.
+const SELECT_TYPES = new Set(['single-select', 'multi-select']);
+
+// How many metaproperties to fetch options for at once. Bynder can 500
+// under a fully-parallel burst, so keep this modest.
+const OPTIONS_FETCH_CONCURRENCY = 4;
 
 /**
  * Fetch every metaproperty.
@@ -29,12 +38,13 @@ async function fetchAllOptionsForMetaproperty(metapropertyId) {
 async function fetchMetapropertiesWithOptions() {
   const metaproperties = await fetchAllMetaproperties();
 
-  return Promise.all(
-    metaproperties.map(async (mp) => {
-      const options = await fetchAllOptionsForMetaproperty(mp.id);
-      return { ...mp, options };
-    })
-  );
+  return mapWithConcurrency(metaproperties, OPTIONS_FETCH_CONCURRENCY, async (mp) => {
+    if (!SELECT_TYPES.has(mp.metapropertyType)) {
+      return { ...mp, options: [] };
+    }
+    const options = await fetchAllOptionsForMetaproperty(mp.id);
+    return { ...mp, options };
+  });
 }
 
 module.exports = {

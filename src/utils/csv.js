@@ -1,3 +1,12 @@
+const fs = require('fs');
+const path = require('path');
+
+// Ensure downloads directory exists
+const downloadsDir = path.join(__dirname, '../../downloads');
+if (!fs.existsSync(downloadsDir)) {
+  fs.mkdirSync(downloadsDir, { recursive: true });
+}
+
 /**
  * Escape a single CSV field per RFC 4180.
  */
@@ -30,6 +39,11 @@ function columnsToCsv(columns) {
 }
 
 function sendCsv(res, csv, filename) {
+  // Save CSV file to downloads folder
+  const filePath = path.join(downloadsDir, filename);
+  fs.writeFileSync(filePath, csv);
+  console.log(`CSV file saved to: ${filePath}`);
+
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   res.status(200).send(csv);
