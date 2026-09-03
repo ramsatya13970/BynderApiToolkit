@@ -1,6 +1,8 @@
 const express = require('express');
 
 const metapropertiesRouter = require('./routes/metaproperties');
+const usersRouter = require('./routes/users');
+const mediaRouter = require('./routes/media');
 // Add more routers here as you wrap more Bynder APIs, e.g.:
 // const assetsRouter = require('./routes/assets');
 
@@ -13,6 +15,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api', metapropertiesRouter);
+app.use('/api', usersRouter);
+app.use('/api', mediaRouter);
 // app.use('/api', assetsRouter);
 
 // 404 fallback

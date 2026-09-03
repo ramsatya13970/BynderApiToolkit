@@ -7,4 +7,6 @@ app.listen(config.port, () => {
   console.log(`  GET http://localhost:${config.port}/health`);
   console.log(`  GET http://localhost:${config.port}/api/metaproperties`);
   console.log(`  GET http://localhost:${config.port}/api/metaPropertiesAndOptions  (CSV download)`);
+  console.log(`  GET http://localhost:${config.port}/api/users  (Retrieve users)`);
+  console.log(`  GET http://localhost:${config.port}/api/media  (Retrieve assets)`);
 });
