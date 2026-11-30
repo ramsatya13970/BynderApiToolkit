@@ -1,5 +1,9 @@
 import { normalizeBynderDomain } from "@bynder/bynder-client";
+import { config as loadEnv } from "dotenv";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
+
+loadEnv({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet: true });
 
 const schema = z.object({
   BYNDER_DOMAIN: z.string().min(1),
