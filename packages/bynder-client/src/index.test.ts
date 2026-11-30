@@ -16,9 +16,11 @@ describe("BynderClient", () => {
 
   it("validates tenant domains and prevents SSRF", () => {
     expect(normalizeBynderDomain("https://tenant.bynder.com").origin).toBe("https://tenant.bynder.com");
+    expect(normalizeBynderDomain("https://brandportal.ingkacentres.com").origin).toBe("https://brandportal.ingkacentres.com");
     expect(() => normalizeBynderDomain("http://tenant.bynder.com")).toThrow();
     expect(() => normalizeBynderDomain("https://127.0.0.1")).toThrow();
     expect(() => normalizeBynderDomain("https://bynder.com.evil.test")).toThrow();
+    expect(() => normalizeBynderDomain("https://evil.ingkacentres.com")).toThrow();
   });
 
   it("redacts bearer credentials", () => {

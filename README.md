@@ -46,14 +46,14 @@ Copy-Item .env.example .env
 Edit `.env`:
 
 ```dotenv
-BYNDER_DOMAIN=https://tenant.bynder.com
+BYNDER_DOMAIN=https://brandportal.ingkacentres.com
 BYNDER_API_TOKEN=replace-with-token
 MONGODB_URI=mongodb://localhost:27017/bynder-analytics
 BACKEND_PORT=3001
 FRONTEND_ORIGIN=http://localhost:5173
 ```
 
-`BYNDER_DOMAIN` must use HTTPS and end in `.bynder.com`. Credentials, URL user info, custom ports, IP addresses, localhost, redirects, and off-tenant pagination URLs are rejected.
+`BYNDER_DOMAIN` must use HTTPS and identify either a `.bynder.com` tenant or the approved `brandportal.ingkacentres.com` custom tenant. Credentials, URL user info, custom ports, IP addresses, localhost, redirects, and off-tenant pagination URLs are rejected.
 
 ## Run with Docker Compose
 

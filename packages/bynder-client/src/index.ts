@@ -4,6 +4,7 @@ export * from "./inventory.js";
 
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 const SAFE_HOST = /(^|\.)bynder\.com$/i;
+const APPROVED_CUSTOM_HOSTS = new Set(["brandportal.ingkacentres.com"]);
 
 export class BynderClientError extends Error {
   constructor(
@@ -22,8 +23,9 @@ export function normalizeBynderDomain(input: string): URL {
   if (url.protocol !== "https:" || url.username || url.password || url.port) {
     throw new Error("BYNDER_DOMAIN must be an HTTPS origin without credentials or a custom port");
   }
-  if (!SAFE_HOST.test(url.hostname) || url.hostname === "bynder.com") {
-    throw new Error("BYNDER_DOMAIN must be a Bynder tenant hostname ending in .bynder.com");
+  const isBynderTenant = SAFE_HOST.test(url.hostname) && url.hostname !== "bynder.com";
+  if (!isBynderTenant && !APPROVED_CUSTOM_HOSTS.has(url.hostname.toLowerCase())) {
+    throw new Error("BYNDER_DOMAIN must be an approved Bynder tenant hostname");
   }
   url.pathname = "/";
   url.search = "";
